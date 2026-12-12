@@ -3,7 +3,7 @@ import { useState } from "react";
 import { UNRESOLVED } from "@/lib/domain/state";
 import type { ReviewInput } from "@/lib/domain/types";
 import type { Derived, Session } from "./session";
-import { CopyButton, ReviewGate, useT } from "./ui";
+import { CopyButton, useT } from "./ui";
 
 function Answer({ fieldId, onSave }: { fieldId: string; onSave: (fieldId: string, text: string) => void }) {
   const { t } = useT();
@@ -29,14 +29,13 @@ export function ClarifyView({ session, d, mutate, update }: {
   const recorded = Object.entries(session.review.clarifications);
 
   return (
-    <div className="space-y-4">
+    <section id="questions-section" aria-labelledby="questions-heading" className="space-y-4 border-t border-line pt-6">
       <header>
-        <h3 className="h2">{t("topQuestions")}</h3>
+        <h2 id="questions-heading" className="h2">{t("topQuestions")}</h2>
         <p className="hint">{t("topQuestionsHelp")}</p>
       </header>
       {!d.questions.length ? <p className="card">{t("noQuestions")}</p> : (
         <>
-          <ReviewGate reviewed={session.reviewed} onChange={(reviewed) => update((s) => ({ ...s, reviewed }))} />
           <div className="flex flex-wrap gap-2">
             <CopyButton primary disabled={!session.reviewed} label={t("copyQuestions")} text={() => d.questions.map((q, i) => `${i + 1}. ${q.text}`).join("\n")} />
           </div>
@@ -68,7 +67,7 @@ export function ClarifyView({ session, d, mutate, update }: {
 
       {recorded.length > 0 && (
         <section>
-          <h3 className="h2">{t("clarifications")}</h3>
+          <h3 className="text-base font-bold tracking-tight">{t("clarifications")}</h3>
           <p className="hint">{t("clarificationsHelp")}</p>
           <ul className="mt-2 space-y-2">
             {recorded.map(([id, c]) => (
@@ -80,6 +79,6 @@ export function ClarifyView({ session, d, mutate, update }: {
           </ul>
         </section>
       )}
-    </div>
+    </section>
   );
 }

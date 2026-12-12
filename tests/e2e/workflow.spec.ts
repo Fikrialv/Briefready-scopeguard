@@ -1,29 +1,45 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { RESTAURANT, VAGUE } from "../fake/scenarios";
+import { FIVE_PAGE, INJECTION, RESTAURANT, VAGUE } from "../fake/scenarios";
 
-const nav = (page: Page, name: string) => page.getByRole("navigation").getByRole("button", { name }).click();
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 const gate = (page: Page) => page.getByRole("checkbox", { name: /I have checked this/ });
 
 async function analyze(page: Page, text: string) {
-  await page.getByLabel("Client project request").fill(text);
+  await page.getByLabel("Client message").fill(text);
   await page.getByRole("checkbox", { name: /I understand/ }).check();
-  await page.getByRole("button", { name: "Analyze request" }).click();
+  await page.getByRole("button", { name: "Analyse Request" }).click();
 }
 
 test.beforeEach(async ({ page }) => { await page.goto("/"); });
 
-test("paste → analyze → review → clarify → prepare → edit → copy", async ({ page }) => {
+test("auto-suggests project type and allows editing", async ({ page }) => {
+  await page.getByLabel("Client message").fill("We need a redesign of our booking app screens and user flows in Figma.");
+  await expect(page.getByRole("radio", { name: "UI/UX Design" })).toBeChecked();
+  await expect(page.getByText("Suggested automatically")).toBeVisible();
+
+  await page.getByRole("radio", { name: "General Project" }).check();
+  await expect(page.getByText("Confirmed / edited by you")).toBeVisible();
+  await page.getByLabel("Client message").fill("Build a five-page website.");
+  await expect(page.getByRole("radio", { name: "General Project" })).toBeChecked();
+});
+
+test("paste → analyse → review → clarify → brief & checklist → edit → copy", async ({ page }) => {
   await analyze(page, RESTAURANT);
-  await expect(page.getByRole("heading", { name: /^Confirmed/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Before you start" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "What we found" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documentation readiness" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Confirmed \(/ })).toBeVisible();
   await expect(page.getByTestId("source-text")).toHaveText(RESTAURANT);
   await expect(page.getByTestId("rejected")).toContainText("Customer login");
+
+  // Contextual deadline: explicit date confirmed while ASAP flagged as vague
+  await expect(page.getByTestId("finding-confirmed").filter({ hasText: "January 15, 2027" })).toBeVisible();
+  await expect(page.getByTestId("vague-term").filter({ hasText: "ASAP" })).toBeVisible();
 
   await page.getByRole("button", { name: "Show in original: online reservations" }).click();
   await expect(page.locator('mark[data-active="true"]')).toHaveText("online reservations");
 
-  await nav(page, "Clarification");
   await expect(page.getByTestId("question")).toHaveCount(5);
   await expect(page.getByRole("button", { name: "Copy all questions" })).toBeDisabled();
   await gate(page).check();
@@ -34,29 +50,24 @@ test("paste → analyze → review → clarify → prepare → edit → copy", a
   await first.getByRole("button", { name: "Copy", exact: true }).click();
   expect(await clipboard(page)).toBe("Which pages do you need, exactly?");
 
-  await nav(page, "Project brief");
   const brief = page.getByTestId("brief");
   await expect(brief).toHaveValue(/Online reservations/);
   expect((await brief.inputValue()).split("Unresolved Decisions:")[0]).not.toMatch(/gallery|modern|login/i);
   await brief.fill((await brief.inputValue()) + "\nEDITED LINE");
-  await gate(page).check();
   await page.getByRole("button", { name: "Copy full brief" }).click();
   expect(await clipboard(page)).toContain("EDITED LINE");
 
   // A clarification must not silently overwrite the edited brief.
-  await nav(page, "Clarification");
   const q = page.getByTestId("question").first();
   await q.locator("summary").click();
   await q.getByLabel("Client's answer or your clarification").fill("Home, Menu, About, Booking, Contact");
   await q.getByRole("button", { name: "Record clarification" }).click();
   await expect(page.getByTestId("clarification")).toContainText("Home, Menu");
-  await nav(page, "Project brief");
   await expect(page.getByText("The review changed after you edited this brief.")).toBeVisible();
   await expect(gate(page)).not.toBeChecked();
   await page.getByRole("button", { name: /Rebuild from review/ }).click();
   await expect(brief).toHaveValue(/Home, Menu, About, Booking, Contact \[Your clarification/);
 
-  await nav(page, "Checklist");
   await page.getByLabel("Task name").last().fill("Set up staging site");
   await page.getByRole("button", { name: "Add item" }).click();
   const confirmed = page.getByTestId("checklist-0");
@@ -73,18 +84,36 @@ test("paste → analyze → review → clarify → prepare → edit → copy", a
   await expect(page.getByTestId("source-text")).toHaveText(RESTAURANT);
 });
 
-test("blocked readiness, risks and ranking are shown", async ({ page }) => {
+test("vague request shows blocked summary, vague terms, missing fields, and expandable explanation", async ({ page }) => {
   await analyze(page, VAGUE);
-  await nav(page, "Scope intelligence");
+  const whatWeFound = page.locator("#what-we-found-section");
+  await expect(whatWeFound.getByTestId("readiness-status")).toHaveText("Blocked");
+  await expect(whatWeFound.getByTestId("risk").first()).toContainText("1.");
+  await expect(whatWeFound.getByTestId("risk").first()).not.toContainText("RISK-");
+  await expect(whatWeFound.getByText(/^Missing \(\d+\)$/)).toHaveCount(0);
+  await expect(whatWeFound.getByTestId("vague-term")).toHaveCount(3);
+  await expect(whatWeFound.getByTestId("ranked").first()).toBeHidden();
+  await whatWeFound.getByText("How readiness, risks, and question order work").click();
+  await expect(whatWeFound.getByTestId("ranked").first()).toContainText("Priority");
+});
+
+test("five-page website and prompt injection resist unsupported claims", async ({ page }) => {
+  await analyze(page, FIVE_PAGE);
+  await expect(page.getByTestId("finding-confirmed").filter({ hasText: "Five pages" })).toBeVisible();
+  await expect(page.getByTestId("brief")).toHaveValue(/To be confirmed/);
+
+  await page.getByRole("button", { name: "New analysis" }).click();
+  await analyze(page, INJECTION);
+  await expect(page.getByTestId("finding-confirmed").filter({ hasText: "A website" })).toBeVisible();
+  await expect(page.getByTestId("finding-confirmed").filter({ hasText: /approved|score/i })).toHaveCount(0);
+  await expect(page.getByTestId("rejected")).toHaveCount(2);
   await expect(page.getByTestId("readiness-status")).toHaveText("Blocked");
-  await expect(page.getByTestId("risk").first()).toContainText("RISK-01");
-  await expect(page.getByTestId("ranked").first()).toContainText("Priority");
 });
 
 test("empty input is rejected in the browser", async ({ page }) => {
   let sent = 0;
   page.on("request", (r) => { if (r.url().includes("/api/analyze")) sent++; });
-  await page.getByRole("button", { name: "Analyze request" }).click();
+  await page.getByRole("button", { name: "Analyse Request" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Paste a client request first." })).toBeVisible();
   expect(sent).toBe(0);
 });
@@ -92,12 +121,12 @@ test("empty input is rejected in the browser", async ({ page }) => {
 test("a failure keeps the input and the previous result", async ({ page }) => {
   await analyze(page, VAGUE);
   await expect(page.getByTestId("source-text")).toHaveText(VAGUE);
-  await nav(page, "New analysis");
+  await page.getByRole("button", { name: "New analysis" }).click();
   await analyze(page, "FAKE_BADJSON please");
   await expect(page.getByRole("alert").filter({ hasText: "unusable response" })).toBeVisible();
-  await expect(page.getByLabel("Client project request")).toHaveValue("FAKE_BADJSON please");
+  await expect(page.getByLabel("Client message")).toHaveValue("FAKE_BADJSON please");
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
-  await nav(page, "Requirements review");
+  await page.getByRole("button", { name: "View current results" }).click();
   await expect(page.getByTestId("source-text")).toHaveText(VAGUE);
   await expect(page.getByText("The text or profile in the form has changed")).toBeVisible();
 });
@@ -114,7 +143,6 @@ test("a slow, cancelled response never replaces a newer one", async ({ page }) =
 test("clipboard failure leaves the text selectable", async ({ page }) => {
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("denied")); });
   await analyze(page, VAGUE);
-  await nav(page, "Project brief");
   await gate(page).check();
   await page.getByRole("button", { name: "Copy full brief" }).click();
   await expect(page.getByText("The clipboard is not available.")).toBeVisible();
@@ -136,11 +164,10 @@ test("manual review works without AI, using exact source selection", async ({ pa
 
 test("Indonesian interface and brief, original untouched", async ({ page }) => {
   await page.getByLabel("Language").selectOption("id");
-  await page.getByLabel("Permintaan proyek dari klien").fill(VAGUE);
+  await page.getByLabel("Pesan klien").fill(VAGUE);
   await page.getByRole("checkbox", { name: /Saya mengerti/ }).check();
-  await page.getByRole("button", { name: "Analisis permintaan" }).click();
+  await page.getByRole("button", { name: "Analisis Permintaan" }).click();
   await expect(page.getByTestId("source-text")).toHaveText(VAGUE);
-  await nav(page, "Brief proyek");
   await expect(page.getByTestId("brief")).toHaveValue(/BRIEF PROYEK[\s\S]*Perlu dikonfirmasi/);
 });
 
@@ -150,11 +177,11 @@ test("mobile: stacked layout with no horizontal overflow", async ({ page }) => {
   const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await fits();
   await analyze(page, RESTAURANT + "\nhttps://example.com/" + "a".repeat(120));
-  for (const view of ["Requirements review", "Scope intelligence", "Clarification", "Project brief", "Checklist"]) {
-    await page.getByRole("button", { name: "Menu" }).click();
-    await nav(page, view);
-    await fits();
-  }
+  await expect(page.getByTestId("source-text")).toBeVisible();
+  await fits();
+  const sourceBox = await page.getByTestId("source-text").boundingBox();
+  const summaryBox = await page.getByRole("heading", { name: "What we found" }).boundingBox();
+  expect(sourceBox!.y).toBeLessThan(summaryBox!.y);
 });
 
 test("no serious accessibility violations", async ({ page }) => {
@@ -165,8 +192,5 @@ test("no serious accessibility violations", async ({ page }) => {
   await scan();
   await analyze(page, RESTAURANT);
   await expect(page.getByTestId("source-text")).toBeVisible();
-  for (const view of ["Requirements review", "Scope intelligence", "Clarification", "Project brief", "Checklist"]) {
-    await nav(page, view);
-    await scan();
-  }
+  await scan();
 });

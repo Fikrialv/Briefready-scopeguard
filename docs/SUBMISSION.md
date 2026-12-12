@@ -11,12 +11,11 @@ Freelance web developers, UI/UX designers and small agencies receive requests su
 The Round 1 proposal reports six practitioners (small, non-representative, self-reported). The proposal also notes that recruitment method, dates and consent records are not yet documented. **[TEAM]** document them or remove the figures.
 
 ## 3. Workflow
-1. Paste a request, choose a profile, accept the privacy notice, press Analyze.
-2. Review findings beside the unchanged original; select a finding to highlight its quote.
-3. Remove wrong findings, add missed ones from the source text, mark fields not applicable.
-4. Read scope intelligence (readiness, risks, ranking).
-5. Edit and copy questions; record the client's answers as *your* clarifications.
-6. Edit the brief and checklist; confirm your review; copy.
+1. Paste a message on Home, confirm or adjust the auto-suggested project type (`Web Development`, `UI/UX Design`, or `General Project`), accept the Groq privacy notice, and press **Analyse Request**.
+2. On Results (original message retained beside the review on desktop, stacked on mobile), inspect **What we found** — combining documentation readiness, critical blockers, scope risks (with optional expandable score/risk/order details), `Confirmed`, `Unclear`, `Vague wording`, `Missing decisions`, and `Needs manual review`.
+3. Select any finding to highlight its quote, remove wrong findings, add missed ones from exact source text, or mark fields not applicable.
+4. Edit and copy **Questions to ask your client** (max 5), and record client answers as *your* clarifications.
+5. Edit **Your project brief** and **Deliverables checklist**, tick the review confirmation checkbox, and copy.
 
 Copying stays disabled until the user ticks the review box, and any change to the review unticks it.
 
@@ -28,9 +27,9 @@ Browser (React, in-memory session)
    ▼
 Route handler: content type, size, schema, rate limit
    ▼
-Pipeline ── call 1: extraction (structured JSON, no tools) ──► Gemini
+Pipeline ── call 1: extraction (structured JSON, no tools) ──► Groq
    │         Zod schema → evidence validator → meaning rules
-   │         call 2: support check (quote vs claim) ─────────► Gemini
+   │         call 2: support check (quote vs claim) ─────────► Groq
    │         vague-term backstop → trusted Analysis
    ▼
 Browser derives, with the same pure TypeScript: field states → missing
@@ -50,9 +49,9 @@ The model never supplies offsets, scores, priorities, categories or "Missing" fi
 | No database or login | Privacy, scope | Reload clears the session |
 | Contradictions always get a question | Deadline conflicts could fall outside the top five | A deviation from pure priority order |
 
-## 6. Gemini model and configuration
-- Model: `openai/gpt-oss-20b` (default, set by `GROQ_MODEL`). Chosen from Google's published model list as a current stable Flash model. **No benchmark was run**; the proposal planned one. **[TEAM]**
-- Provider: Groq Chat Completions API using JSON Schema structured outputs generated from Zod.
+## 6. Groq model and configuration
+- Model: `openai/gpt-oss-20b` (default, set by `GROQ_MODEL`). **No cross-provider benchmark was run**; Groq was retained as already integrated in `.env.local` and `src/lib/server/provider.ts`. **[TEAM]**
+- Provider: Groq Chat Completions API (`https://api.groq.com/openai/v1/chat/completions`) using strict JSON Schema structured outputs generated from Zod (`reasoning_effort: "low"` for `gpt-oss` models, `temperature: 0`).
 - Temperature and thinking settings: model defaults.
 - At most one retry per call for timeouts, 5xx and unusable output; no retry on quota or configuration errors.
 - Prompt version `prompt-1.0` in `src/lib/server/prompt.ts`.
@@ -90,9 +89,9 @@ Missing decisions, questions, risk and readiness are derived in the browser from
 
 ## 9. Data handling and privacy
 - The app has no database, accounts or analytics. Analyses live in browser memory and disappear on reload. Only the language choice is stored in the browser.
-- Request text and model output are never logged by the app; only error codes are.
-- Text is sent to Google only after the user ticks consent and presses Analyze.
-- Provider terms (read December 2026, re-check before submission): on **unpaid** Gemini services Google may use content to improve products and human reviewers may read it; on **paid** services content is not used for improvement but is logged for a limited period for abuse detection. Users must be 18+. Apps offered to users in the EEA, Switzerland or the UK must use paid services. <https://ai.google.dev/gemini-api/terms>
+- Request text and model output are never logged by the app; only error codes and sanitized provider diagnostics are.
+- Text is sent to Groq (`api.groq.com`) only after the user ticks consent and presses Analyse Request.
+- Provider terms: Groq does not train models on API inference data and does not retain standard inference requests by default (temporary reliability/abuse logging up to 30 days may apply unless Zero Data Retention is enabled in Groq Console). Users should remove passwords, credentials and personal or confidential details.
 - The hosting provider keeps its own request metadata logs.
 
 ## 10. Evidence validation
@@ -115,26 +114,27 @@ Rejected items are shown under "Needs manual review" and used nowhere. For repea
 - **I3 Ranking** (`ranking-1.0`): `3 × critical + impact + min(3, reach)` over a validated acyclic graph; ties by field id. Impact values are hand-set and uncalibrated. Two were adjusted during development (objective lowered, deadline raised) so the proposal's "modern, simple website ASAP" example asks for the date.
 
 ## 11. Testing and actual results
-Measured on 11 December 2026 in the development environment:
+Measured on 12 December 2026 in the development environment:
 
 | Suite | Result |
 |---|---|
-| TypeScript check | passes |
-| Vitest | 60 / 60 pass |
-| Playwright (Chromium) | 10 / 10 pass |
-| Production build | passes |
+| TypeScript check (`tsc --noEmit`) | passes |
+| Vitest (`npm test`) | 63 / 63 pass |
+| Playwright (`PW_CHANNEL=chrome npm run test:e2e`) | 12 / 12 pass |
+| Production build (`npm run build`) | passes |
+| Live Groq check (6 core scenarios, 15s spacing) | 6 / 6 pass (`3.51s`–`10.49s` latency, all quotes valid) |
 
-All AI responses in these tests are **hand-written fixtures served by a fake endpoint**. They test the software's handling, not Gemini's accuracy.
+All automated Vitest/Playwright AI responses use **hand-written fixtures served by a fake endpoint** (`tests/fake/gemini.ts`). They test the software's handling, not Groq's accuracy.
 
-The list of 20 required scenarios is covered by `tests/unit` and `tests/e2e`. The accessibility test reports no serious or critical axe violations on the main views; it is not a full accessibility audit, and no screen-reader testing was done.
+The accessibility test reports no serious or critical axe violations on Home and Results; it is not a full accessibility audit, and no screen-reader testing was done.
 
-**Not measured:** extraction precision or recall, classification F1, latency, cost, usability, user testing, plain-LLM and manual baselines.
+**Not measured:** full 40-case extraction precision or recall, classification F1, cost, usability, user testing, plain-LLM and manual baselines.
 
 ### Evaluation set
 `eval/cases.json` has 40 synthetic cases (24 development, 16 held out), five types across three profiles. Labels were drafted by the AI assistant that also wrote the rules, so the held-out set is **not independent**. Before reporting any number: **[TEAM]** two members relabel and reconcile, then freeze the held-out set. The runner scores at field level, which is a proxy for the atomic precision and recall targets in the proposal.
 
 ## 12. Known limitations
-- Never run against the live Gemini API yet.
+- On Groq's `on_demand` tier for `openai/gpt-oss-20b` (8,000 TPM limit), rapid consecutive requests can hit HTTP 429 rate limits.
 - Only English and Indonesian heuristics. Other languages rely on the model.
 - Heuristics can over-downgrade (for example a start date and an end date extracted separately look like a conflict).
 - Explanations stay in the language of the analysis until re-run.
@@ -157,15 +157,15 @@ The list of 20 required scenarios is covered by `tests/unit` and `tests/e2e`. Th
 | Member | Proposed responsibility |
 |---|---|
 | **[TEAM]** name 1, Full-stack and product lead | Architecture, frontend, backend, API, deployment, GitHub |
-| **[TEAM]** name 2, AI and intelligence engineer | Gemini integration, prompts, extraction, evidence, classification, detection |
+| **[TEAM]** name 2, AI and intelligence engineer | Groq integration, prompts, extraction, evidence, classification, detection |
 | **[TEAM]** name 3, QA, research and UX | UX evaluation, dataset review, tests, error states, user testing, documentation |
 
 ## 16. AI assistance and external services
-- **The application code, tests, fixtures, evaluation cases and labels, interface text (including Indonesian) and this documentation were generated by Claude (Anthropic) in an AI coding session**, from the team's Round 1 proposal and a written development brief. The proposal states AI assistance was also used in planning and drafting. **[TEAM]** review the code, describe your own changes, and check that the competition rules allow this level of AI assistance.
-- External services: Google Gemini API at run time; GitHub and Vercel if used.
+- **The initial MVP application code, tests, fixtures, evaluation cases and labels, interface text (including Indonesian) and base documentation were generated with Claude (Anthropic)**, and the 2-page UX simplification, project-type auto-suggestion, Groq privacy alignment, and test updates were implemented with AI coding assistance in this session. **[TEAM]** review the code, describe your own changes, and check that the competition rules allow this level of AI assistance.
+- External services: Groq API (`api.groq.com`) at run time; GitHub and Vercel if used.
 - No competitor code was supplied or copied in. The proposal names ScopeSeal as related prior art.
 
 ## Differences from the Round 1 proposal
-- I1–I3 are built now; the proposal scheduled them for Round 3. **[TEAM]** check this is acceptable.
-- Gemini was selected without the planned benchmark.
+- I1–I3 are built now (surfaced inside "What we found"); the proposal scheduled them for Round 3. **[TEAM]** check this is acceptable.
+- Groq (`openai/gpt-oss-20b`) was retained without a cross-provider Gemini/OpenAI benchmark.
 - The contradiction rule in question selection is new.

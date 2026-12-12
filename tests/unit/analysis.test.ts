@@ -3,6 +3,7 @@ import { applyVerdicts, validateRequirements } from "@/lib/domain/classify";
 import { isValidSpan, resolveSpan } from "@/lib/domain/evidence";
 import { buildBrief, buildChecklist, topQuestions } from "@/lib/domain/outputs";
 import { fieldStates } from "@/lib/domain/state";
+import { suggestProfile } from "@/lib/domain/profile";
 import { parseRequest } from "@/lib/server/request";
 import { RESTAURANT, SCENARIOS, VAGUE, ext, req, vt } from "../fake/scenarios";
 import { run } from "./helpers";
@@ -225,5 +226,17 @@ describe("applicability and provenance", () => {
     const r = run("Buatkan website.", ext([]), "web", "id");
     expect(buildBrief(r.analysis, r.review, r.states)).toContain("Perlu dikonfirmasi");
     expect(topQuestions(r.analysis, r.states).questions[0].text).toMatch(/[Aa]pa|[Bb]erapa|[Kk]apan|[Ff]ungsi/);
+  });
+});
+
+describe("project type suggestion", () => {
+  it("suggests Web Development, UI/UX Design, or General Project from message text", () => {
+    expect(suggestProfile("Build a modern, simple website ASAP.")).toBe("web");
+    expect(suggestProfile("Build a five-page website.")).toBe("web");
+    expect(suggestProfile("Halo kak, saya mau dibuatkan website untuk toko kopi saya.")).toBe("web");
+    expect(suggestProfile("We need a redesign of our booking app screens. Make it clean and user-friendly.")).toBe("uiux");
+    expect(suggestProfile("Create Figma wireframes and user flows for onboarding.")).toBe("uiux");
+    expect(suggestProfile("Set up an internal reporting automation and CRM workflow for our ops team.")).toBe("general");
+    expect(suggestProfile("")).toBe("web");
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 import type { Derived, Session } from "./session";
-import { CopyButton, Notice, ReviewGate, useT } from "./ui";
+import { CopyButton, Notice, useT } from "./ui";
 
 export function BriefView({ session, d, update }: { session: Session; d: Derived; update: (fn: (s: Session) => Session) => void }) {
   const { t } = useT();
@@ -8,9 +8,9 @@ export function BriefView({ session, d, update }: { session: Session; d: Derived
   const text = edit?.text ?? d.brief;
   const outdated = !!edit && edit.base !== d.brief;
   return (
-    <div className="space-y-3">
+    <section id="brief-section" aria-labelledby="brief-heading" className="space-y-3 border-t border-line pt-6">
       <header>
-        <h3 className="h2">{t("briefTitle")} {edit && <span className="ml-2 rounded border border-line bg-canvas px-1.5 py-0.5 text-xs font-bold">{t("edited")}</span>}</h3>
+        <h2 id="brief-heading" className="h2">{t("briefTitle")} {edit && <span className="ml-2 rounded border border-line bg-canvas px-1.5 py-0.5 text-xs font-bold">{t("edited")}</span>}</h2>
         <p className="hint">{t("briefHelp")}</p>
       </header>
       {outdated && (
@@ -24,10 +24,10 @@ export function BriefView({ session, d, update }: { session: Session; d: Derived
       )}
       <textarea aria-label={t("briefTitle")} data-testid="brief" className="input min-h-[28rem] font-mono !text-[13px] leading-6" value={text}
         onChange={(e) => update((s) => ({ ...s, brief: { text: e.target.value, base: s.brief?.base ?? d.brief } }))} />
-      <ReviewGate reviewed={session.reviewed} onChange={(reviewed) => update((s) => ({ ...s, reviewed }))} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <CopyButton primary disabled={!session.reviewed} label={t("copyBrief")} text={() => text} />
+        {!session.reviewed && <span className="hint">{t("gateHint")}</span>}
       </div>
-    </div>
+    </section>
   );
 }

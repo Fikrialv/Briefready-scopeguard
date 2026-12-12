@@ -1,26 +1,19 @@
 "use client";
-import { ClipboardList, FileText, Gauge, History, ListChecks, Menu, MessageCircleQuestion, Plus, Settings, ShieldCheck, X, type LucideIcon } from "lucide-react";
+import { ClipboardList, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MAX_INPUT } from "@/lib/config";
 import { manualAnalysis } from "@/lib/domain/classify";
 import type { Analysis, Finding, Lang, ReviewInput, Span } from "@/lib/domain/types";
-import type { Key } from "@/lib/i18n";
 import { BriefView } from "./BriefView";
 import { ChecklistView } from "./ChecklistView";
 import { ClarifyView } from "./ClarifyView";
-import { InsightsView } from "./InsightsView";
 import { RequestForm, type FormState } from "./RequestForm";
 import { ReviewView } from "./ReviewView";
 import { derive, newSession, type Session } from "./session";
 import { SourcePanel } from "./SourcePanel";
-import { LangContext, Notice, useT } from "./ui";
+import { LangContext, Notice, ReviewGate, useT } from "./ui";
 
-type View = "new" | "review" | "insights" | "clarify" | "brief" | "checklist" | "history" | "settings";
-const WORKSPACE: [View, Key, LucideIcon][] = [
-  ["review", "navReview", ShieldCheck], ["insights", "navInsights", Gauge], ["clarify", "navClarify", MessageCircleQuestion],
-  ["brief", "navBrief", FileText], ["checklist", "navChecklist", ListChecks],
-];
-const MAX_HISTORY = 5;
+type Page = "home" | "results";
 interface Config { configured: boolean; model: string; verify: boolean; }
 
 export default function App() {
@@ -35,11 +28,9 @@ export default function App() {
 
 function Shell({ setLang }: { setLang: (l: Lang) => void }) {
   const { t, lang } = useT();
-  const [view, setView] = useState<View>("new");
-  const [menu, setMenu] = useState(false);
-  const [form, setForm] = useState<FormState>({ text: "", profile: "web", consent: false });
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [page, setPage] = useState<Page>("home");
+  const [form, setForm] = useState<FormState>({ text: "", profile: "web", profileEdited: false, consent: false });
+  const [session, setSession] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeSpan, setActiveSpan] = useState<Span | null>(null);
@@ -49,24 +40,26 @@ function Shell({ setLang }: { setLang: (l: Lang) => void }) {
 
   useEffect(() => { fetch("/api/config").then((r) => r.json()).then(setConfig).catch(() => {}); }, []);
   useEffect(() => {
-    if (!sessions.length) return;
+    if (!session) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [sessions.length]);
+  }, [session]);
 
-  const session = sessions.find((s) => s.analysis.requestId === activeId) ?? null;
   const d = useMemo(() => (session ? derive(session, lang) : null), [session, lang]);
   const stale = !!session && (form.text !== session.analysis.sourceText || form.profile !== session.analysis.profile);
 
-  function go(next: View) { setView(next); setMenu(false); window.scrollTo({ top: 0 }); requestAnimationFrame(() => main.current?.focus({ preventScroll: true })); }
+  function go(next: Page) {
+    setPage(next);
+    window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
+  }
 
   function accept(analysis: Analysis) {
-    setSessions((all) => [newSession(analysis), ...all].slice(0, MAX_HISTORY));
-    setActiveId(analysis.requestId);
+    setSession(newSession(analysis));
     setActiveSpan(null);
     setError(null);
-    go("review");
+    go("results");
   }
 
   function cancel() { run.current.seq++; run.current.controller?.abort(); setBusy(false); }
@@ -105,109 +98,106 @@ function Shell({ setLang }: { setLang: (l: Lang) => void }) {
     accept(manualAnalysis(crypto.randomUUID(), form.text, form.profile, lang));
   }
 
-  const update = (fn: (s: Session) => Session) => setSessions((all) => all.map((s) => (s.analysis.requestId === activeId ? fn(s) : s)));
+  const update = (fn: (s: Session) => Session) => setSession((s) => (s ? fn(s) : s));
   // Any change to the review regenerates outputs, so the human check has to be repeated.
   const mutate = (fn: (r: ReviewInput) => ReviewInput) => update((s) => ({ ...s, review: fn(s.review), reviewed: false }));
   const addFinding = (f: Omit<Finding, "id">) =>
     mutate((r) => ({ ...r, manualFindings: [...r.manualFindings, { ...f, id: `M${r.manualFindings.length + 1}` }] }));
 
-  const item = (key: View, label: Key, Icon: LucideIcon, disabled = false) => (
-    <li key={key}>
-      <button type="button" disabled={disabled} aria-current={view === key ? "page" : undefined} onClick={() => go(key)}
-        className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold disabled:opacity-40 ${view === key ? "bg-brand-soft text-brand" : "hover:bg-canvas"}`}>
-        <Icon aria-hidden className="size-4" />{t(label)}
-      </button>
-    </li>
-  );
-
-  const workspace = WORKSPACE.some(([v]) => v === view);
-
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-screen">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">{t("skip")}</a>
-      <div className="border-b border-line bg-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-2 p-4">
-          <div>
-            <p className="flex items-center gap-2 font-extrabold tracking-tight"><ClipboardList aria-hidden className="size-5 text-brand" />BriefReady</p>
-            <p className="text-xs text-muted">ScopeGuard · {t("appTagline")}</p>
+
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <ClipboardList aria-hidden className="size-5 text-brand" />
+            <div>
+              <span className="font-extrabold tracking-tight">BriefReady</span>
+              <span className="text-sm text-muted"> · ScopeGuard — {t("appTagline")}</span>
+            </div>
           </div>
-          <button type="button" className="btn lg:hidden" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>
-            {menu ? <X aria-hidden className="size-4" /> : <Menu aria-hidden className="size-4" />}{t("menu")}
-          </button>
-        </div>
-        <nav id="nav" aria-label={t("menu")} className={`${menu ? "block" : "hidden"} px-3 pb-4 lg:block`}>
-          <ul className="space-y-1">{item("new", "navNew", Plus)}</ul>
-          <p className="mt-4 mb-1 px-3 text-xs font-bold tracking-wider text-muted uppercase">{t("navWorkspace")}</p>
-          <ul className="space-y-1">{WORKSPACE.map(([v, k, I]) => item(v, k, I, !session))}</ul>
-          <ul className="mt-4 space-y-1 border-t border-line pt-3">{item("history", "navHistory", History)}{item("settings", "navSettings", Settings)}</ul>
-          <div className="mt-3 px-3">
-            <label htmlFor="lang" className="label">{t("language")}</label>
-            <select id="lang" className="input" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {page === "results" && (
+              <button type="button" className="btn" onClick={() => go("home")}>
+                <Plus aria-hidden className="size-4" />{t("newAnalysis")}
+              </button>
+            )}
+            {page === "home" && session && (
+              <button type="button" className="btn" onClick={() => go("results")}>{t("previousResult")}</button>
+            )}
+            <label htmlFor="lang" className="sr-only">{t("language")}</label>
+            <select id="lang" aria-label={t("language")} className="input !w-auto" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
               <option value="en">English</option>
               <option value="id">Bahasa Indonesia</option>
             </select>
           </div>
-        </nav>
-      </div>
+        </div>
+      </header>
 
-      <main id="content" ref={main} tabIndex={-1} className="min-w-0 p-4 outline-none sm:p-6 lg:p-8">
-        {view === "new" && <RequestForm form={form} setForm={(f) => { setForm(f); setError(null); }} busy={busy} error={error} configured={config?.configured !== false} onAnalyze={analyze} onCancel={cancel} onManual={manual} />}
+      <main id="content" ref={main} tabIndex={-1} className="min-w-0 px-4 py-6 outline-none sm:px-6 lg:px-8">
+        {page === "home" && (
+          <RequestForm
+            form={form}
+            setForm={(f) => { setForm(f); setError(null); }}
+            busy={busy}
+            error={error}
+            configured={config?.configured !== false}
+            onAnalyze={analyze}
+            onCancel={cancel}
+            onManual={manual}
+          />
+        )}
 
-        {workspace && session && d && (
+        {page === "results" && session && d && (
           <div className="mx-auto max-w-7xl space-y-4">
-            <h1 className="sr-only">{t("navWorkspace")}</h1>
-            {stale && <Notice tone="warn" role="status">{t("stale")}</Notice>}
-            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-              <div className="xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
-                <SourcePanel key={session.analysis.requestId} analysis={session.analysis} active={activeSpan} onAdd={addFinding}
-                  spans={[...d.findings.map((f) => f.evidence), ...session.analysis.vagueTerms.filter((v) => !session.review.dismissed[v.id]).map((v) => v.evidence)]} />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{t("navWorkspace")}</h1>
+                <span className="rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-muted">
+                  {t(session.analysis.profile)}
+                </span>
               </div>
-              <div className="min-w-0">
-                {view === "review" && <ReviewView session={session} d={d} mutate={mutate} onShow={(s) => setActiveSpan({ ...s })} />}
-                {view === "insights" && <InsightsView d={d} />}
-                {view === "clarify" && <ClarifyView key={activeId} session={session} d={d} mutate={mutate} update={update} />}
-                {view === "brief" && <BriefView session={session} d={d} update={update} />}
-                {view === "checklist" && <ChecklistView key={activeId} session={session} d={d} update={update} />}
+              <nav aria-label={t("navWorkspace")} className="flex flex-wrap gap-2 text-xs font-semibold">
+                <a href="#what-we-found-section" className="rounded-md border border-line bg-white px-2.5 py-1 hover:bg-canvas">{t("navReview")}</a>
+                <a href="#questions-section" className="rounded-md border border-line bg-white px-2.5 py-1 hover:bg-canvas">{t("navClarify")}</a>
+                <a href="#brief-section" className="rounded-md border border-line bg-white px-2.5 py-1 hover:bg-canvas">{t("navBrief")}</a>
+              </nav>
+            </div>
+
+            {stale && <Notice tone="warn" role="status">{t("stale")}</Notice>}
+
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <div className="xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
+                <SourcePanel
+                  key={session.analysis.requestId}
+                  analysis={session.analysis}
+                  active={activeSpan}
+                  onAdd={addFinding}
+                  spans={[
+                    ...d.findings.map((f) => f.evidence),
+                    ...session.analysis.vagueTerms.filter((v) => !session.review.dismissed[v.id]).map((v) => v.evidence),
+                  ]}
+                />
+              </div>
+              <div className="min-w-0 space-y-6">
+                <ReviewView session={session} d={d} mutate={mutate} onShow={(s) => setActiveSpan({ ...s })} />
+                <ReviewGate reviewed={session.reviewed} onChange={(reviewed) => update((s) => ({ ...s, reviewed }))} />
+                <ClarifyView key={`clarify-${session.analysis.requestId}`} session={session} d={d} mutate={mutate} update={update} />
+                <BriefView session={session} d={d} update={update} />
+                <ChecklistView key={`checklist-${session.analysis.requestId}`} session={session} d={d} update={update} />
               </div>
             </div>
           </div>
         )}
 
-        {view === "history" && (
-          <div className="mx-auto max-w-3xl space-y-3">
-            <h1 className="text-xl font-extrabold">{t("historyTitle")}</h1>
-            <p className="hint">{t("historyNote")}</p>
-            {!sessions.length && <p className="card">{t("historyEmpty")}</p>}
-            <ul className="space-y-2">
-              {sessions.map((s) => (
-                <li key={s.analysis.requestId} className="card flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{s.analysis.sourceText}</p>
-                    <p className="hint">{t(s.analysis.profile)} · {new Date(s.at).toLocaleTimeString(lang)}</p>
-                  </div>
-                  <button type="button" className="btn" onClick={() => {
-                    setActiveId(s.analysis.requestId); setActiveSpan(null);
-                    setForm((f) => ({ ...f, text: s.analysis.sourceText, profile: s.analysis.profile })); go("review");
-                  }}>{t("open")}</button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {view === "settings" && (
-          <div className="mx-auto max-w-3xl space-y-3">
-            <h1 className="text-xl font-extrabold">{t("settingsTitle")}</h1>
-            <dl className="card grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="font-semibold">{t("model")}</dt><dd>{config?.model ?? "—"}</dd>
-              <dt className="font-semibold">{t("verification")}</dt><dd>{config ? t(config.verify ? "on" : "off") : "—"}</dd>
-            </dl>
-            <Notice><p className="font-semibold">{t("privacyTitle")}</p><p>{t("privacyBody")}</p></Notice>
-            <button type="button" className="btn" onClick={() => { cancel(); setSessions([]); setActiveId(null); setForm({ text: "", profile: "web", consent: false }); setError(null); go("new"); }}>{t("clearSession")}</button>
-          </div>
-        )}
-
-        <footer className="mx-auto mt-10 max-w-7xl text-xs text-muted">{t("disclaimer")}</footer>
+        <footer className="mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-muted">
+          <p>{t("disclaimer")}</p>
+          {config && (
+            <p>{t("model")}: {config.model} · {t("verification")}: {t(config.verify ? "on" : "off")}</p>
+          )}
+        </footer>
       </main>
     </div>
   );

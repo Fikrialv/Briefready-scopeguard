@@ -5,7 +5,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: { baseURL: "http://127.0.0.1:3100", permissions: ["clipboard-read", "clipboard-write"] },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1360, height: 900 } } }],
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}), viewport: { width: 1360, height: 900 } } }],
   webServer: [
     { command: "npx tsx tests/fake/gemini.ts", port: 4010, env: { FAKE_PORT: "4010" }, reuseExistingServer: false },
     {

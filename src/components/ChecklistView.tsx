@@ -2,7 +2,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { visibleItems, type Derived, type Session } from "./session";
-import { CopyButton, ReviewGate, StatusBadge, useT } from "./ui";
+import { CopyButton, StatusBadge, useT } from "./ui";
 
 interface Row { id: string; title: string; description: string; checked: boolean; status: Parameters<typeof StatusBadge>[0]["status"]; related?: string; }
 
@@ -28,11 +28,11 @@ export function ChecklistView({ session, d, update }: { session: Session; d: Der
     .join("\n\n");
 
   return (
-    <div className="space-y-4">
-      <h3 className="h2">{t("checklistTitle")}</h3>
+    <section id="checklist-section" aria-labelledby="checklist-heading" className="space-y-4 border-t border-line pt-6">
+      <h2 id="checklist-heading" className="h2">{t("checklistTitle")}</h2>
       {groups.map(([title, rows, warning], index) => (index === 2 && !rows.length ? null : (
         <section key={title} data-testid={`checklist-${index}`}>
-          <h4 className="font-bold">{title} <span className="text-muted">({rows.length})</span></h4>
+          <h3 className="font-bold">{title} <span className="text-muted">({rows.length})</span></h3>
           {warning && <p className="text-sm font-semibold text-amber-900">{warning}</p>}
           {!rows.length && <p className="hint">{t("emptyList")}</p>}
           <ul className="mt-2 space-y-2">
@@ -68,10 +68,10 @@ export function ChecklistView({ session, d, update }: { session: Session; d: Der
         <button type="submit" className="btn" disabled={!name.trim()}><Plus aria-hidden className="size-4" />{t("addItem")}</button>
       </form>
 
-      <ReviewGate reviewed={session.reviewed} onChange={(reviewed) => update((s) => ({ ...s, reviewed }))} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <CopyButton primary disabled={!session.reviewed} label={t("copyChecklist")} text={asText} />
+        {!session.reviewed && <span className="hint">{t("gateHint")}</span>}
       </div>
-    </div>
+    </section>
   );
 }
