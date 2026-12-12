@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #17212b;
+  --color-muted: #55636f;
+  --color-line: #dde3e8;
+  --color-canvas: #f5f7f8;
+  --color-brand: #14495c;
+  --color-brand-soft: #e6f0f3;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-canvas); color: var(--color-ink); }
+:focus-visible { outline: 2px solid #1d6fb8; outline-offset: 2px; }
+mark.src { background: #fdf0c4; color: inherit; border-bottom: 2px solid #d9a514; border-radius: 2px; }
+mark.src[data-active="true"] { background: #ffd95e; box-shadow: 0 0 0 2px #8a6300; }
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-white p-4 sm:p-5 shadow-xs; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-brand bg-brand text-white hover:bg-[#0f3a4a]; }
+  .btn-quiet { @apply min-h-8 border-transparent bg-transparent px-2 py-1 text-xs text-brand; }
+  .input { @apply w-full min-w-0 rounded-lg border border-[#b9c4cd] bg-white px-3 py-2 text-sm; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .h2 { @apply text-lg font-bold tracking-tight; }
+  .hint { @apply text-sm text-muted; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
