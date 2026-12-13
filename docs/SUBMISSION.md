@@ -12,12 +12,11 @@ The Round 1 proposal reports six practitioners (small, non-representative, self-
 
 ## 3. Workflow
 1. Paste a message on Home, confirm or adjust the auto-suggested project type (`Web Development`, `UI/UX Design`, or `General Project`), accept the Groq privacy notice, and press **Analyse Request**.
-2. On Results (original message retained beside the review on desktop, stacked on mobile), inspect **What we found** — combining documentation readiness, critical blockers, scope risks (with optional expandable score/risk/order details), `Confirmed`, `Unclear`, `Vague wording`, `Missing decisions`, and `Needs manual review`.
-3. Select any finding to highlight its quote, remove wrong findings, add missed ones from exact source text, or mark fields not applicable.
-4. Edit and copy **Questions to ask your client** (max 5), and record client answers as *your* clarifications.
-5. Edit **Your project brief** and **Deliverables checklist**, tick the review confirmation checkbox, and copy.
+2. On Results (original message retained beside the review on desktop, stacked on mobile), inspect **Before you start** and **What we found**: deterministic readiness, counts, `Confirmed`, `Unclear`, highlighted vague wording, and `Missing decisions` with exact quotes where available.
+3. Edit and copy **Questions to ask your client** (max 5), and record your own clarification separately from client evidence.
+4. Edit **Your project brief** and the **Deliverables checklist**, then copy the questions or brief at any time.
 
-Copying stays disabled until the user ticks the review box, and any change to the review unticks it.
+The original client message is never edited. Findings, clarifications, question edits, brief edits, and checklist ticks are separate in browser memory; there is no review-confirmation gate.
 
 ## 4. Architecture
 
@@ -45,7 +44,7 @@ The model never supplies offsets, scores, priorities, categories or "Missing" fi
 | Exact substring matching only | No fabricated or "repaired" evidence | A slightly misquoted true finding goes to manual review |
 | Rules can only downgrade | Safer than promoting | Some true items show as Unclear |
 | Missing is computed, not generated | Cannot invent a requirement | Limited to the field catalog |
-| Drafts derived from review state | No stale scores | An edited brief needs an explicit rebuild |
+| Drafts derived from current review state | No stale scores | User edits stay local and are copied as shown |
 | No database or login | Privacy, scope | Reload clears the session |
 | Contradictions always get a question | Deadline conflicts could fall outside the top five | A deviation from pure priority order |
 
@@ -77,10 +76,8 @@ Missing decisions, questions, risk and readiness are derived in the browser from
 | react, react-dom | 19.3.1 | MIT |
 | Groq API | Hosted API | Provider terms apply |
 | zod | 4.6.7 | MIT |
-| lucide-react | 1.90.0 | ISC |
-| @fontsource-variable/plus-jakarta-sans | 5.3.1 | OFL-1.1 |
 | server-only | 0.0.1 | MIT |
-| tailwindcss, @tailwindcss/postcss | 4.3.5 | MIT |
+| Fraunces / IBM Plex Mono / Public Sans via `next/font/google` | Bundled by Next.js | OFL-1.1 |
 | typescript | 5.9.3 | Apache-2.0 |
 | vitest | 5.1.2 | MIT |
 | @playwright/test | 1.63.0 | Apache-2.0 |
@@ -88,7 +85,7 @@ Missing decisions, questions, risk and readiness are derived in the browser from
 | tsx | 4.23.15 | MIT |
 
 ## 9. Data handling and privacy
-- The app has no database, accounts or analytics. Analyses live in browser memory and disappear on reload. Only the language choice is stored in the browser.
+- The app has no database, accounts or analytics. Analyses live in browser memory and disappear on reload. Only the language choice is stored in browser `localStorage` (`br-lang`).
 - Request text and model output are never logged by the app; only error codes and sanitized provider diagnostics are.
 - Text is sent to Groq (`api.groq.com`) only after the user ticks consent and presses Analyse Request.
 - Provider terms: Groq does not train models on API inference data and does not retain standard inference requests by default (temporary reliability/abuse logging up to 30 days may apply unless Zero Data Retention is enabled in Groq Console). Users should remove passwords, credentials and personal or confidential details.
@@ -104,7 +101,7 @@ For every model finding, in order:
 6. Conditions, hedges, alternatives, vague words and conflicting dates or counts force Unclear.
 7. A second model call judges support: unsupported → rejected; partial or unavailable → Unclear.
 
-Rejected items are shown under "Needs manual review" and used nowhere. For repeated phrases the model names the occurrence; if meanings differ between occurrences the finding is Unclear.
+Rejected items are never shown as findings and are used nowhere. For repeated phrases the model names the occurrence; if meanings differ between occurrences the finding is Unclear.
 
 **Limits:** steps 3–6 are English/Indonesian word-list heuristics, and step 7 is the same model judging itself. Neither guarantees correctness.
 
@@ -114,15 +111,15 @@ Rejected items are shown under "Needs manual review" and used nowhere. For repea
 - **I3 Ranking** (`ranking-1.0`): `3 × critical + impact + min(3, reach)` over a validated acyclic graph; ties by field id. Impact values are hand-set and uncalibrated. Two were adjusted during development (objective lowered, deadline raised) so the proposal's "modern, simple website ASAP" example asks for the date.
 
 ## 11. Testing and actual results
-Measured on 12 December 2026 in the development environment:
+Measured on 13 December 2026 in the development environment:
 
 | Suite | Result |
 |---|---|
 | TypeScript check (`tsc --noEmit`) | passes |
 | Vitest (`npm test`) | 63 / 63 pass |
-| Playwright (`PW_CHANNEL=chrome npm run test:e2e`) | 12 / 12 pass |
+| Playwright (`npm run test:e2e`) | 9 / 9 pass |
 | Production build (`npm run build`) | passes |
-| Live Groq check (6 core scenarios, 15s spacing) | 6 / 6 pass (`3.51s`–`10.49s` latency, all quotes valid) |
+| Live Groq check (`openai/gpt-oss-20b`, real request) | pass, measured end-to-end latency `6.8s` |
 
 All automated Vitest/Playwright AI responses use **hand-written fixtures served by a fake endpoint** (`tests/fake/gemini.ts`). They test the software's handling, not Groq's accuracy.
 
@@ -137,7 +134,7 @@ The accessibility test reports no serious or critical axe violations on Home and
 - On Groq's `on_demand` tier for `openai/gpt-oss-20b` (8,000 TPM limit), rapid consecutive requests can hit HTTP 429 rate limits.
 - Only English and Indonesian heuristics. Other languages rely on the model.
 - Heuristics can over-downgrade (for example a start date and an end date extracted separately look like a conflict).
-- Explanations stay in the language of the analysis until re-run.
+- Interface labels and deterministic explanations switch language instantly; client quotes and AI-written brief statements stay in the analysis language until the message is analysed again.
 - Rate limiting is per server instance and can be bypassed outside a trusted proxy.
 - The content security policy allows inline scripts, as required by this Next.js setup.
 - Prompt injection resistance is tested for specific cases and cannot be guaranteed.
