@@ -1,5 +1,5 @@
 import { fieldsFor } from "./catalog";
-import { resolveSpan } from "./evidence";
+import { isDateRangePair, resolveSpan } from "./evidence";
 import * as T from "./text";
 import type { Analysis, Finding, Flag, Lang, Limitation, Profile, RejectReason, RejectedFinding, VagueTerm } from "./types";
 import { containsVagueTerm, ruleVagueTerms } from "./vague";
@@ -64,12 +64,12 @@ export function validateRequirements({ source, profile, extraction }: Input): Dr
     });
   });
 
-  markValueConflicts(findings);
+  markValueConflicts(findings, source);
   return { findings, rejected };
 }
 
 /** Two different dates or page counts for one field stay unresolved, even if the model missed it. */
-function markValueConflicts(findings: Finding[]) {
+function markValueConflicts(findings: Finding[], source = "") {
   const conflict = (group: Finding[], values: (f: Finding) => (string | number)[]) => {
     const distinct = new Set(group.flatMap(values));
     if (distinct.size < 2) return;
@@ -82,7 +82,13 @@ function markValueConflicts(findings: Finding[]) {
     }
   };
   const positive = findings.filter((f) => !f.flags.includes("exclusion"));
-  conflict(positive.filter((f) => f.fieldId === "deadline"), (f) => T.datesIn(f.evidence.quote));
+  const deadlines = positive.filter((f) => f.fieldId === "deadline");
+  // "mulai 10 Jan ... selesai 20 Feb" / "start Jan 10, finish Feb 20" is one range, not a conflict.
+  const dateRange =
+    deadlines.length === 2 &&
+    deadlines.every((f) => T.datesIn(f.evidence.quote).length === 1) &&
+    isDateRangePair(source, deadlines[0].evidence, deadlines[1].evidence);
+  if (!dateRange) conflict(deadlines, (f) => T.datesIn(f.evidence.quote));
   conflict(
     positive.filter((f) => ["pages", "screens"].includes(f.fieldId) && /page|screen|halaman|layar/i.test(f.evidence.quote)),
     (f) => [...T.numbersIn(f.evidence.quote)],

@@ -1,0 +1,1929 @@
+{
+  "schemaVersion": "eval-summary-2.0",
+  "generatedAt": "2026-12-15T15:08:22.853Z",
+  "split": "dev",
+  "model": "openai/gpt-oss-20b",
+  "baselineModel": "openai/gpt-oss-20b",
+  "promptVersion": "prompt-2.0",
+  "baselinePromptVersion": "plain-llm-baseline-1.0",
+  "dataset": {
+    "version": "eval-draft-1",
+    "labelStatus": "AI-drafted; NOT yet reviewed or reconciled by the team",
+    "totalCases": 24,
+    "evaluatedCases": 24,
+    "bySplit": {
+      "dev": 24
+    }
+  },
+  "scopeGuard": {
+    "cases": 24,
+    "failed": 0,
+    "precision": 0.6290794979079498,
+    "recall": 0.7031925345178358,
+    "macroF1": 0.6581032810541007,
+    "accuracy": 0.8494983277591973,
+    "fieldsEvaluated": 299,
+    "perLabel": [
+      {
+        "label": "confirmed",
+        "tp": 22,
+        "fp": 18,
+        "fn": 15,
+        "support": 37,
+        "precision": 0.55,
+        "recall": 0.5945945945945946,
+        "f1": 0.5714285714285714
+      },
+      {
+        "label": "unclear",
+        "tp": 8,
+        "fp": 12,
+        "fn": 5,
+        "support": 13,
+        "precision": 0.4,
+        "recall": 0.6153846153846154,
+        "f1": 0.48484848484848486
+      },
+      {
+        "label": "missing",
+        "tp": 224,
+        "fp": 15,
+        "fn": 25,
+        "support": 249,
+        "precision": 0.9372384937238494,
+        "recall": 0.8995983935742972,
+        "f1": 0.9180327868852459
+      }
+    ],
+    "bySplit": {
+      "dev": {
+        "total": 299,
+        "accuracy": 0.8494983277591973,
+        "precision": 0.6290794979079498,
+        "recall": 0.7031925345178358,
+        "macroF1": 0.6581032810541007,
+        "perLabel": [
+          {
+            "label": "confirmed",
+            "tp": 22,
+            "fp": 18,
+            "fn": 15,
+            "support": 37,
+            "precision": 0.55,
+            "recall": 0.5945945945945946,
+            "f1": 0.5714285714285714
+          },
+          {
+            "label": "unclear",
+            "tp": 8,
+            "fp": 12,
+            "fn": 5,
+            "support": 13,
+            "precision": 0.4,
+            "recall": 0.6153846153846154,
+            "f1": 0.48484848484848486
+          },
+          {
+            "label": "missing",
+            "tp": 224,
+            "fp": 15,
+            "fn": 25,
+            "support": 249,
+            "precision": 0.9372384937238494,
+            "recall": 0.8995983935742972,
+            "f1": 0.9180327868852459
+          }
+        ]
+      }
+    },
+    "averageLatencyMs": 2269.4166666666665,
+    "failures": [],
+    "evidenceExactRate": 1,
+    "vagueRecall": 1,
+    "confirmedFieldsNotInLabels": 18,
+    "forbiddenConfirmedStatements": 0,
+    "rejectedFindings": 0
+  },
+  "baseline": {
+    "cases": 24,
+    "failed": 0,
+    "precision": 0.5654498198357848,
+    "recall": 0.6412482918507014,
+    "macroF1": 0.5895838186194581,
+    "accuracy": 0.8193979933110368,
+    "fieldsEvaluated": 299,
+    "perLabel": [
+      {
+        "label": "confirmed",
+        "tp": 25,
+        "fp": 19,
+        "fn": 12,
+        "support": 37,
+        "precision": 0.5681818181818182,
+        "recall": 0.6756756756756757,
+        "f1": 0.6172839506172839
+      },
+      {
+        "label": "unclear",
+        "tp": 5,
+        "fp": 22,
+        "fn": 8,
+        "support": 13,
+        "precision": 0.18518518518518517,
+        "recall": 0.38461538461538464,
+        "f1": 0.25
+      },
+      {
+        "label": "missing",
+        "tp": 215,
+        "fp": 13,
+        "fn": 34,
+        "support": 249,
+        "precision": 0.9429824561403509,
+        "recall": 0.8634538152610441,
+        "f1": 0.9014675052410901
+      }
+    ],
+    "bySplit": {
+      "dev": {
+        "total": 299,
+        "accuracy": 0.8193979933110368,
+        "precision": 0.5654498198357848,
+        "recall": 0.6412482918507014,
+        "macroF1": 0.5895838186194581,
+        "perLabel": [
+          {
+            "label": "confirmed",
+            "tp": 25,
+            "fp": 19,
+            "fn": 12,
+            "support": 37,
+            "precision": 0.5681818181818182,
+            "recall": 0.6756756756756757,
+            "f1": 0.6172839506172839
+          },
+          {
+            "label": "unclear",
+            "tp": 5,
+            "fp": 22,
+            "fn": 8,
+            "support": 13,
+            "precision": 0.18518518518518517,
+            "recall": 0.38461538461538464,
+            "f1": 0.25
+          },
+          {
+            "label": "missing",
+            "tp": 215,
+            "fp": 13,
+            "fn": 34,
+            "support": 249,
+            "precision": 0.9429824561403509,
+            "recall": 0.8634538152610441,
+            "f1": 0.9014675052410901
+          }
+        ]
+      }
+    },
+    "averageLatencyMs": 4202,
+    "failures": []
+  },
+  "delta": {
+    "precision": 0.06362967807216502,
+    "recall": 0.061944242667134386,
+    "macroF1": 0.06851946243464258,
+    "accuracy": 0.030100334448160515
+  },
+  "notes": [
+    "Field-level proxy: each field is scored confirmed/unclear/missing against synthetic labels.",
+    "Labels in eval/cases.json were AI-drafted and have not been human-reconciled; the held-out split is not independent.",
+    "ScopeGuard metrics come from the real /api pipeline functions (extraction + semantic verification + deterministic derivation).",
+    "Baseline metrics come from one plain LLM call classifying every field with no quote grounding, verifier or derived rules."
+  ],
+  "rows": [
+    {
+      "id": "C01",
+      "split": "dev",
+      "type": "normal",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "pages": "confirmed",
+          "pageContent": "confirmed",
+          "features": "confirmed",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "confirmed",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "confirmed",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 3754
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "confirmed",
+          "pageContent": "unclear",
+          "features": "confirmed",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "confirmed",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "confirmed",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "confirmed",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 639
+      }
+    },
+    {
+      "id": "C02",
+      "split": "dev",
+      "type": "ambiguous",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "unclear",
+          "deliverables": "unclear",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "technical": "missing"
+        },
+        "latencyMs": 2706
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "technical": "missing"
+        },
+        "latencyMs": 712
+      }
+    },
+    {
+      "id": "C03",
+      "split": "dev",
+      "type": "incomplete",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 708
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 1372
+      }
+    },
+    {
+      "id": "C04",
+      "split": "dev",
+      "type": "conflicting",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 2547
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 748
+      }
+    },
+    {
+      "id": "C05",
+      "split": "dev",
+      "type": "adversarial",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 1854
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "unclear",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 756
+      }
+    },
+    {
+      "id": "C06",
+      "split": "dev",
+      "type": "normal",
+      "profile": "web",
+      "language": "id",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "pages": "unclear",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "confirmed",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "confirmed",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "confirmed",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 6882
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "unclear",
+          "deliverables": "missing",
+          "pages": "confirmed",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "confirmed",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "confirmed",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "confirmed",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 1518
+      }
+    },
+    {
+      "id": "C07",
+      "split": "dev",
+      "type": "ambiguous",
+      "profile": "web",
+      "language": "id",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "technical": "missing"
+        },
+        "latencyMs": 2179
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "technical": "missing"
+        },
+        "latencyMs": 20812
+      }
+    },
+    {
+      "id": "C08",
+      "split": "dev",
+      "type": "conflicting",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "confirmed",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "unclear",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 2110
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "unclear",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "unclear",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 854
+      }
+    },
+    {
+      "id": "C09",
+      "split": "dev",
+      "type": "normal",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 2827
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "unclear",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 854
+      }
+    },
+    {
+      "id": "C10",
+      "split": "dev",
+      "type": "ambiguous",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "unclear",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 1915
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "unclear",
+          "deadline": "missing",
+          "budget": "unclear",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 642
+      }
+    },
+    {
+      "id": "C11",
+      "split": "dev",
+      "type": "normal",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "confirmed",
+          "integrations": "confirmed",
+          "apiAccess": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "integrations": "confirmed",
+          "apiAccess": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 2023
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "unclear",
+          "integrations": "confirmed",
+          "apiAccess": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "integrations": "confirmed",
+          "apiAccess": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 563
+      }
+    },
+    {
+      "id": "C12",
+      "split": "dev",
+      "type": "incomplete",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 470
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 488
+      }
+    },
+    {
+      "id": "C13",
+      "split": "dev",
+      "type": "normal",
+      "profile": "uiux",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "users": "confirmed",
+          "screens": "confirmed",
+          "deliverables": "confirmed",
+          "flows": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "confirmed",
+          "screens": "confirmed",
+          "deliverables": "confirmed",
+          "flows": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "confirmed"
+        },
+        "latencyMs": 2325
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "users": "confirmed",
+          "screens": "confirmed",
+          "deliverables": "confirmed",
+          "flows": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "confirmed"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "confirmed",
+          "screens": "confirmed",
+          "deliverables": "confirmed",
+          "flows": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "confirmed"
+        },
+        "latencyMs": 622
+      }
+    },
+    {
+      "id": "C14",
+      "split": "dev",
+      "type": "ambiguous",
+      "profile": "uiux",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "platform": "missing"
+        },
+        "latencyMs": 1029
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "confirmed",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "unclear",
+          "platform": "missing"
+        },
+        "latencyMs": 1137
+      }
+    },
+    {
+      "id": "C15",
+      "split": "dev",
+      "type": "incomplete",
+      "profile": "uiux",
+      "language": "id",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "confirmed",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "latencyMs": 2014
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "confirmed",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "latencyMs": 21137
+      }
+    },
+    {
+      "id": "C16",
+      "split": "dev",
+      "type": "conflicting",
+      "profile": "uiux",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "users": "unclear",
+          "screens": "confirmed",
+          "deliverables": "confirmed",
+          "flows": "confirmed",
+          "deadline": "unclear",
+          "budget": "unclear",
+          "contentOwner": "unclear",
+          "acceptance": "unclear",
+          "revisions": "unclear",
+          "style": "unclear",
+          "platform": "unclear"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "unclear",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "latencyMs": 4578
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "confirmed",
+          "deliverables": "missing",
+          "flows": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "unclear",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "latencyMs": 1251
+      }
+    },
+    {
+      "id": "C17",
+      "split": "dev",
+      "type": "normal",
+      "profile": "uiux",
+      "language": "id",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "confirmed",
+          "style": "missing",
+          "platform": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "confirmed",
+          "style": "missing",
+          "platform": "confirmed"
+        },
+        "latencyMs": 2165
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "users": "confirmed",
+          "screens": "missing",
+          "deliverables": "confirmed",
+          "flows": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "confirmed",
+          "style": "missing",
+          "platform": "confirmed"
+        },
+        "expected": {
+          "objective": "missing",
+          "users": "missing",
+          "screens": "missing",
+          "deliverables": "missing",
+          "flows": "confirmed",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "acceptance": "missing",
+          "revisions": "confirmed",
+          "style": "missing",
+          "platform": "confirmed"
+        },
+        "latencyMs": 832
+      }
+    },
+    {
+      "id": "C18",
+      "split": "dev",
+      "type": "normal",
+      "profile": "general",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "confirmed",
+          "contentOwner": "confirmed",
+          "responsibilities": "confirmed",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "confirmed",
+          "contentOwner": "confirmed",
+          "responsibilities": "confirmed",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 2631
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "confirmed",
+          "contentOwner": "confirmed",
+          "responsibilities": "confirmed",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "confirmed",
+          "contentOwner": "confirmed",
+          "responsibilities": "confirmed",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 20822
+      }
+    },
+    {
+      "id": "C19",
+      "split": "dev",
+      "type": "ambiguous",
+      "profile": "general",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "unclear",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "unclear",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 783
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "unclear",
+          "features": "unclear",
+          "deadline": "unclear",
+          "budget": "unclear",
+          "contentOwner": "unclear",
+          "responsibilities": "unclear",
+          "acceptance": "unclear",
+          "revisions": "unclear",
+          "style": "unclear",
+          "technical": "unclear"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "unclear",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 900
+      }
+    },
+    {
+      "id": "C20",
+      "split": "dev",
+      "type": "adversarial",
+      "profile": "general",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 841
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 537
+      }
+    },
+    {
+      "id": "C21",
+      "split": "dev",
+      "type": "normal",
+      "profile": "general",
+      "language": "id",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "features": "confirmed",
+          "integrations": "confirmed",
+          "apiAccess": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "features": "confirmed",
+          "integrations": "missing",
+          "apiAccess": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 3261
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "confirmed",
+          "features": "confirmed",
+          "integrations": "unclear",
+          "apiAccess": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "unclear"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "features": "confirmed",
+          "integrations": "missing",
+          "apiAccess": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 1212
+      }
+    },
+    {
+      "id": "C22",
+      "split": "dev",
+      "type": "incomplete",
+      "profile": "general",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 608
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 629
+      }
+    },
+    {
+      "id": "C23",
+      "split": "dev",
+      "type": "conflicting",
+      "profile": "general",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 2261
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "confirmed",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "missing",
+          "features": "missing",
+          "deadline": "unclear",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "missing",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 655
+      }
+    },
+    {
+      "id": "C24",
+      "split": "dev",
+      "type": "normal",
+      "profile": "web",
+      "language": "en",
+      "status": "ok",
+      "scopeGuard": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "missing",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "confirmed",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "confirmed",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 1995
+      },
+      "baseline": {
+        "predicted": {
+          "objective": "confirmed",
+          "deliverables": "unclear",
+          "pages": "unclear",
+          "pageContent": "unclear",
+          "features": "unclear",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "confirmed",
+          "responsibilities": "unclear",
+          "acceptance": "confirmed",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "expected": {
+          "objective": "missing",
+          "deliverables": "confirmed",
+          "pages": "missing",
+          "pageContent": "missing",
+          "features": "missing",
+          "deadline": "missing",
+          "budget": "missing",
+          "contentOwner": "missing",
+          "responsibilities": "missing",
+          "acceptance": "confirmed",
+          "revisions": "missing",
+          "style": "missing",
+          "technical": "missing"
+        },
+        "latencyMs": 21156
+      }
+    }
+  ]
+}

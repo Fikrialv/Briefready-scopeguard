@@ -1,3 +1,4 @@
+import { dateMentionsIn, dateRoleIn, dateRoleNear, type DateRole } from "./text";
 import type { Span } from "./types";
 
 const WORD = /[\p{L}\p{N}]/u;
@@ -24,4 +25,25 @@ export function resolveSpan(source: string, quote: string, occurrence = 1): { sp
 
 export function isValidSpan(source: string, s: Span): boolean {
   return s.start >= 0 && s.end > s.start && s.end <= source.length && source.slice(s.start, s.end) === s.quote;
+}
+
+/** Role of the single date inside a span, preferring the quote then nearby source wording. */
+export function dateRoleForSpan(source: string, span: Span): DateRole {
+  if (dateMentionsIn(span.quote).length !== 1) return "unknown";
+  const inQuote = dateRoleIn(span.quote);
+  if (inQuote !== "unknown") return inQuote;
+  // Quote may be just the date ("Jan 10"): inspect the source clause around its exact offsets.
+  if (isValidSpan(source, span)) return dateRoleNear(source, span.start, span.end);
+  return dateRoleNear(source, 0, 0);
+}
+
+/**
+ * Two separate findings describe one date range (start + end) rather than a conflict.
+ * Example: "mulai 10 Jan ... selesai 20 Feb" or "start Jan 10, finish Feb 20".
+ */
+export function isDateRangePair(source: string, a: Span, b: Span): boolean {
+  if (dateMentionsIn(a.quote).length !== 1 || dateMentionsIn(b.quote).length !== 1) return false;
+  const roleA = dateRoleForSpan(source, a);
+  const roleB = dateRoleForSpan(source, b);
+  return (roleA === "start" && roleB === "end") || (roleA === "end" && roleB === "start");
 }

@@ -1,24 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, IBM_Plex_Mono, Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Fraunces({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+// Self-hosted font files (OFL-1.1) so builds and rendering work offline without fetching Google Fonts.
+const display = localFont({
+  src: [
+    { path: "./fonts/Fraunces-Variable.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/Fraunces-Italic-Variable.woff2", weight: "100 900", style: "italic" },
+  ],
   variable: "--font-display",
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const mono = localFont({
+  src: [
+    { path: "./fonts/IBMPlexMono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/IBMPlexMono-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-mono",
   display: "swap",
+  fallback: ["ui-monospace", "monospace"],
 });
-const body = Public_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const body = localFont({
+  src: [{ path: "./fonts/PublicSans-Variable.woff2", weight: "400 700", style: "normal" }],
   variable: "--font-body",
   display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {

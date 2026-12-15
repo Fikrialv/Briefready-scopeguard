@@ -73,16 +73,90 @@ const MONTHS: Record<string, number> = {
   november: 11, nov: 11, december: 12, dec: 12, desember: 12,
 };
 
+export interface DateMention {
+  /** Normalised as "m-d" for month-name / ISO dates, or the raw numeric form otherwise. */
+  value: string;
+  start: number;
+  end: number;
+}
+
+/** Calendar dates with their offsets, in both "10 Jan" and "Jan 10" forms plus ISO. */
+export function dateMentionsIn(s: string): DateMention[] {
+  const out: DateMention[] = [];
+  const names = Object.keys(MONTHS).join("|");
+  const lower = s.toLowerCase();
+  const seen = new Set<string>();
+  const push = (value: string, start: number, end: number) => {
+    const key = `${start}:${end}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ value, start, end });
+  };
+  for (const m of lower.matchAll(new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?\\s+(${names})(?![\\p{L}])`, "gu")))
+    push(`${MONTHS[m[2]]}-${Number(m[1])}`, m.index, m.index + m[0].length);
+  for (const m of lower.matchAll(new RegExp(`(?<![\\p{L}])(${names})\\s+(\\d{1,2})(?!\\d)`, "gu")))
+    push(`${MONTHS[m[1]]}-${Number(m[2])}`, m.index, m.index + m[0].length);
+  for (const m of s.matchAll(/\d{4}-(\d{2})-(\d{2})/g))
+    push(`${Number(m[1])}-${Number(m[2])}`, m.index, m.index + m[0].length);
+  return out.sort((a, b) => a.start - b.start);
+}
+
 /** Calendar dates written with a month name or ISO form, normalised to "m-d". */
 export function datesIn(s: string): string[] {
-  const out: string[] = [];
-  const names = Object.keys(MONTHS).join("|");
-  for (const m of s.toLowerCase().matchAll(new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?\\s+(${names})(?![\\p{L}])`, "gu")))
-    out.push(`${MONTHS[m[2]]}-${Number(m[1])}`);
-  for (const m of s.toLowerCase().matchAll(new RegExp(`(?<![\\p{L}])(${names})\\s+(\\d{1,2})(?!\\d)`, "gu")))
-    out.push(`${MONTHS[m[1]]}-${Number(m[2])}`);
-  for (const m of s.matchAll(/\d{4}-(\d{2})-(\d{2})/g)) out.push(`${Number(m[1])}-${Number(m[2])}`);
-  return out;
+  return dateMentionsIn(s).map((d) => d.value);
+}
+
+export type DateRole = "start" | "end" | "unknown";
+
+const START_MARKER = /(?<![\p{L}])(start(?:s|ed|ing)?|begin(?:s|ning)?|from|mulai|dimulai|sejak)(?![\p{L}])/giu;
+const END_MARKER = /(?<![\p{L}])(finish(?:es|ed|ing)?|end(?:s|ing)?|until|till|by|due|selesai|berakhir|sampai|hingga)(?![\p{L}])|(?<![\p{L}])paling\s+lambat(?![\p{L}])/giu;
+
+function lastMarker(text: string, re: RegExp): number {
+  let last = -1;
+  re.lastIndex = 0;
+  for (const m of text.matchAll(re)) last = m.index + m[0].length;
+  return last;
+}
+
+/**
+ * Start vs end role of a date phrase. "start Jan 10" / "mulai 10 Jan" is a start date,
+ * "finish Feb 20" / "selesai 20 Feb" is an end date. Takes the marker closest before the date.
+ */
+export function dateRoleNear(source: string, start: number, end: number): DateRole {
+  if (dateMentionsIn(source.slice(start, end)).length === 0) return "unknown";
+  // Look back to the start of the current sentence/line and a little after the date.
+  const before = source.slice(0, start);
+  let from = 0;
+  for (const m of before.matchAll(/[.!?\n]/g)) from = m.index + 1;
+  const windowStart = Math.max(from, start - 48);
+  const lead = source.slice(windowStart, start);
+  const trail = source.slice(end, Math.min(source.length, end + 12)).split(/[.!?\n]/)[0];
+  const context = lead + source.slice(start, end) + trail;
+  const dateOffset = lead.length;
+  const startPos = lastMarker(context.slice(0, dateOffset), START_MARKER);
+  const endPos = lastMarker(context.slice(0, dateOffset), END_MARKER);
+  if (startPos < 0 && endPos < 0) {
+    // Marker directly after the date ("Jan 10 start", "10 Jan mulai") is uncommon; check trail.
+    const trailStart = lastMarker(trail, START_MARKER);
+    const trailEnd = lastMarker(trail, END_MARKER);
+    if (trailStart >= 0 && trailStart >= trailEnd) return "start";
+    if (trailEnd >= 0) return "end";
+    return "unknown";
+  }
+  if (startPos >= 0 && startPos >= endPos) return "start";
+  return endPos >= 0 ? "end" : "unknown";
+}
+
+/** Role from a standalone quote/phrase (used when offsets are unavailable). */
+export function dateRoleIn(s: string): DateRole {
+  const mentions = dateMentionsIn(s);
+  if (mentions.length !== 1) return "unknown";
+  const mention = mentions[0];
+  const around = s.slice(0, mention.start);
+  const startPos = lastMarker(around, START_MARKER);
+  const endPos = lastMarker(around, END_MARKER);
+  if (startPos < 0 && endPos < 0) return "unknown";
+  return startPos >= endPos ? "start" : "end";
 }
 
 /** Features a model is prone to invent. A statement naming one must be backed by the source sentence. */

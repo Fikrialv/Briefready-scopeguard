@@ -2,7 +2,7 @@ import { buildChecklist, topQuestions } from "@/lib/domain/outputs";
 import { readiness } from "@/lib/domain/readiness";
 import { risks } from "@/lib/domain/risk";
 import { activeFindings, fieldStates } from "@/lib/domain/state";
-import { emptyReview, type Analysis, type Lang, type ReviewInput } from "@/lib/domain/types";
+import { defaultTechStack, emptyReview, type Analysis, type Lang, type ReviewInput, type TechStackConfig } from "@/lib/domain/types";
 
 /** Everything for one analysis. Lives in React memory only. */
 export interface Session {
@@ -13,11 +13,12 @@ export interface Session {
   questionEdits: Record<string, string>;
   briefEdits: Record<string, string>;
   items: Record<string, { checked?: boolean }>;
+  techStack: TechStackConfig;
 }
 
 export const newSession = (analysis: Analysis, durationMs: number | null): Session => ({
   analysis, at: Date.now(), durationMs, review: emptyReview(),
-  questionEdits: {}, briefEdits: {}, items: {},
+  questionEdits: {}, briefEdits: {}, items: {}, techStack: defaultTechStack(),
 });
 
 export function derive(s: Session, lang: Lang) {

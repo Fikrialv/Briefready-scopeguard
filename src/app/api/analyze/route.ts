@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { formatProviderError, ProviderError } from "@/lib/server/provider";
 import { analyze } from "@/lib/server/pipeline";
-import { allow } from "@/lib/server/rateLimit";
+import { allowRequest } from "@/lib/server/rateLimit";
 import { parseRequest } from "@/lib/server/request";
 
 export const runtime = "nodejs";
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (!parsed.ok) return fail(parsed.code, parsed.code === "input_too_long" ? 413 : 400);
 
   const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-  if (!allow(ip)) return fail("rate_limited", 429);
+  if (!(await allowRequest(ip))) return fail("rate_limited", 429);
 
   try {
     const { text, profile, language } = parsed.data;

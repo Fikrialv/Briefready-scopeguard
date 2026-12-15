@@ -30,3 +30,12 @@ export const VerdictsSchema = z.object({
   })).max(80),
 });
 export type Verdicts = z.infer<typeof VerdictsSchema>;
+
+/** Stage 3 Bounded Solutions Architect response: full Markdown for each of the 8 deterministic files. */
+export const SpecEnrichmentSchema = z.object({
+  artifacts: z.array(z.object({
+    filename: z.string().max(60),
+    content: z.string().min(1).max(40000),
+  })).length(8),
+});
+export type SpecEnrichment = z.infer<typeof SpecEnrichmentSchema>;

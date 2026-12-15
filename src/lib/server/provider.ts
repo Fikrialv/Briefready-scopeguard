@@ -98,17 +98,41 @@ function classifyHttpError(status: number, rawBody: string): { code: ProviderCod
   return { code: "provider_error", retryable: false, detail: baseDetail };
 }
 
-/** One structured Groq call. No tools are declared, so the model cannot act on anything it reads. */
-export async function generateJson<T>(
-  opts: { system: string; prompt: string; schema: z.ZodType<T>; model: string; timeoutMs: number },
-): Promise<T> {
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) throw new ProviderError("config_missing", false, { category: "missing_api_key" });
-  const baseUrl = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").trim().replace(/\/$/, "");
-  const signal = AbortSignal.timeout(opts.timeoutMs);
+interface ProviderEndpoint {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+}
 
+const GROQ_DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
+
+/** Primary failures where a configured fallback provider should take over. */
+export function shouldUseFallback(err: ProviderError): boolean {
+  if (err.code === "quota" || err.code === "timeout") return true;
+  return err.code === "provider_error" && [502, 503, 504].includes(err.detail?.status ?? 0);
+}
+
+/**
+ * Auto-fallback configuration. Only active when FALLBACK_API_KEY is set.
+ * Optional FALLBACK_BASE_URL and FALLBACK_MODEL default to Groq's endpoint / primary model.
+ */
+function fallbackEndpoint(primaryModel: string): ProviderEndpoint | null {
+  const apiKey = process.env.FALLBACK_API_KEY?.trim();
+  if (!apiKey) return null;
+  return {
+    apiKey,
+    baseUrl: (process.env.FALLBACK_BASE_URL?.trim() || GROQ_DEFAULT_BASE_URL).replace(/\/$/, ""),
+    model: process.env.FALLBACK_MODEL?.trim() || primaryModel,
+  };
+}
+
+async function callProvider<T>(
+  opts: { system: string; prompt: string; schema: z.ZodType<T>; timeoutMs: number },
+  endpoint: ProviderEndpoint,
+): Promise<T> {
+  const signal = AbortSignal.timeout(opts.timeoutMs);
   const requestBody: Record<string, unknown> = {
-    model: opts.model,
+    model: endpoint.model,
     temperature: 0,
     max_completion_tokens: MAX_COMPLETION_TOKENS,
     messages: [
@@ -124,16 +148,16 @@ export async function generateJson<T>(
       },
     },
   };
-  if (isGptOssModel(opts.model)) {
+  if (isGptOssModel(endpoint.model)) {
     // Low reasoning effort prevents gpt-oss models from exhausting completion tokens or TPM limits before emitting JSON.
     requestBody.reasoning_effort = "low";
   }
 
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}/chat/completions`, {
+    response = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${endpoint.apiKey}`, "Content-Type": "application/json" },
       signal,
       body: JSON.stringify(requestBody),
     });
@@ -179,4 +203,23 @@ export async function generateJson<T>(
     throw new ProviderError("invalid_response", true, { category: "schema_mismatch", message: issueSummary });
   }
   return parsed.data;
+}
+
+/** One structured Groq call with optional automatic fallback. No tools are declared. */
+export async function generateJson<T>(
+  opts: { system: string; prompt: string; schema: z.ZodType<T>; model: string; timeoutMs: number },
+): Promise<T> {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) throw new ProviderError("config_missing", false, { category: "missing_api_key" });
+  const baseUrl = (process.env.GROQ_BASE_URL || GROQ_DEFAULT_BASE_URL).trim().replace(/\/$/, "");
+  const primary: ProviderEndpoint = { apiKey, baseUrl, model: opts.model };
+  try {
+    return await callProvider(opts, primary);
+  } catch (err) {
+    if (!(err instanceof ProviderError) || !shouldUseFallback(err)) throw err;
+    const fallback = fallbackEndpoint(opts.model);
+    if (!fallback) throw err;
+    // One attempt against the configured fallback provider; its error is surfaced if it also fails.
+    return callProvider(opts, fallback);
+  }
 }

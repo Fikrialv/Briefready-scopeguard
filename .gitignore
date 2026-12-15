@@ -8,4 +8,5 @@ playwright-report/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
-eval/results/
+eval/results/*
+!eval/results/summary.json

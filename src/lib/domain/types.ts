@@ -1,9 +1,12 @@
 export type Profile = "web" | "uiux" | "general";
 export type Lang = "en" | "id";
 
-export type Category =
-  | "objective" | "deliverables" | "pages" | "features" | "constraints" | "timeline"
-  | "budget" | "responsibilities" | "content_ownership" | "acceptance" | "technical";
+export const CATEGORIES = [
+  "objective", "deliverables", "pages", "features", "constraints", "timeline",
+  "budget", "responsibilities", "content_ownership", "acceptance", "technical",
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
 
 /** Weight groups used by the readiness score. */
 export type Group =
@@ -95,3 +98,50 @@ export interface ReviewInput {
 export const emptyReview = (): ReviewInput => ({
   clarifications: {}, applicabilityOverride: {}, dismissed: {}, manualFindings: [], markedMissing: {},
 });
+
+/** The three sequential stages of the ScopeGuard workflow. */
+export type StageStep = 1 | 2 | 3;
+
+/** A UTF-16 span in the immutable source, optionally labelled for UI highlighting. */
+export interface HighlightedSpan {
+  start: number;
+  end: number;
+  label?: string;
+}
+
+/** User-locked technology choices carried into Stage 3 spec synthesis. */
+export interface TechStackConfig {
+  frontend: string;
+  backend: string;
+  database: string;
+  auth: string;
+  integrations: string[];
+  deployment: string;
+}
+
+export const defaultTechStack = (): TechStackConfig => ({
+  frontend: "Next.js (React, TypeScript)",
+  backend: "Next.js Route Handlers (Node.js)",
+  database: "PostgreSQL",
+  auth: "None",
+  integrations: [],
+  deployment: "Vercel",
+});
+
+/** One generated Markdown specification artifact. */
+export interface SpecArtifact {
+  filename: string;
+  title: string;
+  category: string;
+  content: string;
+  /** Number of lines tagged as an unverified engineering default ([TECH-DEFAULT]). */
+  unverifiedCount: number;
+}
+
+/** The complete Stage 3 spec pack (8 modular Markdown files). */
+export interface SpecBundle {
+  artifacts: SpecArtifact[];
+  unverifiedCount: number;
+  generator: "ai" | "deterministic";
+  model?: string;
+}
