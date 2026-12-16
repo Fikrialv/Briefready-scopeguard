@@ -7,26 +7,27 @@ export const ExtractionSchema = z.object({
   requirements: z.array(z.object({
     fieldId: z.string().max(40),
     statement: short.min(1),
-    assessment: z.enum(["explicit", "unresolved"]),
+    // A missing assessment must never be promoted: fall back to "unresolved".
+    assessment: z.enum(["explicit", "unresolved"]).catch("unresolved"),
     quote: z.string().min(1).max(1000),
-    occurrence: z.number().int().min(1).max(100),
-    note: short,
-    conflictKey: z.string().max(40),
+    occurrence: z.number().int().min(1).max(100).catch(1),
+    note: short.catch(""),
+    conflictKey: z.string().max(40).catch(""),
   })).max(80),
   vagueTerms: z.array(z.object({
-    fieldId: z.string().max(40), quote: z.string().min(1).max(200), occurrence: z.number().int().min(1).max(100),
-    why: short, unresolved: short, question: short,
+    fieldId: z.string().max(40), quote: z.string().min(1).max(200), occurrence: z.number().int().min(1).max(100).catch(1),
+    why: short.catch(""), unresolved: short.catch(""), question: short.catch(""),
   })).max(30),
-  dismissedTerms: z.array(z.object({ quote: z.string().max(200), reason: short })).max(30),
+  dismissedTerms: z.array(z.object({ quote: z.string().max(200), reason: short.catch("") })).max(30),
   fields: z.array(z.object({
-    fieldId: z.string().max(40), applicable: z.boolean(), reason: short, question: short,
+    fieldId: z.string().max(40), applicable: z.boolean(), reason: short.catch(""), question: short.catch(""),
   })).max(30),
 });
 export type Extraction = z.infer<typeof ExtractionSchema>;
 
 export const VerdictsSchema = z.object({
   verdicts: z.array(z.object({
-    id: z.string().max(10), verdict: z.enum(["supported", "partial", "unsupported"]), reason: short,
+    id: z.string().max(10), verdict: z.enum(["supported", "partial", "unsupported"]), reason: short.catch(""),
   })).max(80),
 });
 export type Verdicts = z.infer<typeof VerdictsSchema>;

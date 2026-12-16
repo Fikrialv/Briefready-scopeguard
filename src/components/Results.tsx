@@ -74,13 +74,18 @@ export function Results({ session, d, onNew, notify, update }: {
         return;
       }
       setBundle(body.bundle as SpecBundle);
-      setStep(3);
-      window.scrollTo({ top: 0 });
+      jump(3);
     } catch {
       setSpecError(true);
     } finally {
       setGenerating(false);
     }
+  }
+
+  /** The stepper navigates between in-page sections; it never hides content. */
+  function jump(n: StageStep) {
+    setStep(n);
+    document.getElementById(`stage-panel-${n}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -109,7 +114,7 @@ export function Results({ session, d, onNew, notify, update }: {
             className={`step-tab${step === n ? " is-current" : ""}${step > n ? " is-done" : ""}`}
             aria-current={step === n ? "step" : undefined}
             data-testid={`stage-${n}`}
-            onClick={() => { setStep(n); window.scrollTo({ top: 0 }); }}
+            onClick={() => jump(n)}
           >
             <span className="step-tab-name"><b>{n}.</b> {t(key)}</span>
             <span className="step-tab-desc">{t(descKey)}</span>
@@ -117,22 +122,17 @@ export function Results({ session, d, onNew, notify, update }: {
         ))}
       </nav>
 
-      {step === 1 && (
-        <div className="res-grid">
-          <SourcePanel analysis={analysis} selected={highlight} />
-          <div>
+      <div className="res-grid">
+        <SourcePanel analysis={analysis} selected={highlight} />
+        <div>
+          <div id="stage-panel-1" data-testid="stage-panel-1" className="stage-panel">
             {analysis.limitations.map((l) => <p key={l} className="notice">{t(`lim_${l}` as Key)}</p>)}
             <Readiness d={d} />
             <Risks d={d} lang={lang} onHighlight={selectSpan} isActive={isActive} />
             <Findings d={d} lang={lang} onHighlight={selectSpan} isActive={isActive} />
           </div>
-        </div>
-      )}
 
-      {step === 2 && (
-        <div className="res-grid">
-          <SourcePanel analysis={analysis} selected={highlight} />
-          <div>
+          <div id="stage-panel-2" data-testid="stage-panel-2" className="stage-panel">
             <Questions session={session} d={d} update={update} />
             <Brief session={session} d={d} update={update} />
             <TechStackLock
@@ -144,15 +144,13 @@ export function Results({ session, d, onNew, notify, update }: {
               onGenerate={generateSpec}
             />
           </div>
-        </div>
-      )}
 
-      {step === 3 && (
-        <div>
-          {specError && <p className="notice" role="alert">{t("specError")}</p>}
-          <SpecWorkspace bundle={bundle} notify={notify} />
+          <div id="stage-panel-3" data-testid="stage-panel-3" className="stage-panel">
+            {specError && <p className="notice" role="alert">{t("specError")}</p>}
+            <SpecWorkspace bundle={bundle} notify={notify} />
+          </div>
         </div>
-      )}
+      </div>
     </main>
   );
 }

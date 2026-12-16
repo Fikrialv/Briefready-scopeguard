@@ -42,6 +42,86 @@ function providerSchema(node: unknown): unknown {
 const MAX_COMPLETION_TOKENS = 8192;
 const isGptOssModel = (model: string) => /^(openai\/)?gpt-oss/i.test(model);
 
+/** Message content may be a plain string or an array of content parts. */
+function contentText(raw: unknown): string {
+  if (typeof raw === "string") return raw;
+  if (!Array.isArray(raw)) return "";
+  return raw
+    .map((part) => {
+      if (typeof part === "string") return part;
+      if (part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string") {
+        return (part as { text: string }).text;
+      }
+      return "";
+    })
+    .join("");
+}
+
+/** Returns the first balanced {...} or [...] block, ignoring braces inside strings. */
+function balancedJsonFrom(text: string, start: number): string | null {
+  const stack: string[] = [];
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") stack.push("}");
+    else if (ch === "[") stack.push("]");
+    else if (ch === "}" || ch === "]") {
+      if (stack.pop() !== ch) return null;
+      if (!stack.length) return text.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+/**
+ * Models occasionally wrap JSON in a Markdown fence or add a sentence before/after it.
+ * Collect every plausible JSON value so the caller can pick the one that matches its schema.
+ */
+export function extractJsonCandidates(raw: unknown): unknown[] {
+  const text = contentText(raw).replace(/^\uFEFF/, "").trim();
+  if (!text) return [];
+
+  const texts: string[] = [text];
+  for (const match of text.matchAll(/```(?:json|JSON)?\s*([\s\S]*?)```/g)) texts.push(match[1].trim());
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== "{" && text[i] !== "[") continue;
+    const balanced = balancedJsonFrom(text, i);
+    if (!balanced) continue;
+    texts.push(balanced);
+    i += balanced.length - 1;
+  }
+  // Last resort: a trailing comma before a closing bracket is a common single-token mistake.
+  texts.push(...texts.filter(Boolean).map((c) => c.replace(/,\s*([}\]])/g, "$1")));
+
+  const values: unknown[] = [];
+  const seen = new Set<string>();
+  for (const candidate of texts) {
+    try {
+      const value: unknown = JSON.parse(candidate);
+      const key = JSON.stringify(value);
+      if (!seen.has(key)) {
+        seen.add(key);
+        values.push(value);
+      }
+    } catch {
+      // Try the next candidate.
+    }
+  }
+  return values;
+}
+
+export function extractJson(raw: unknown): unknown | undefined {
+  return extractJsonCandidates(raw)[0];
+}
+
 function sanitizeMessage(raw: unknown): string | undefined {
   if (typeof raw !== "string") return undefined;
   const cleaned = raw
@@ -188,21 +268,24 @@ async function callProvider<T>(
     });
   }
 
-  let json: unknown;
-  try {
-    json = JSON.parse(choice?.message?.content ?? "");
-  } catch {
+  const candidates = extractJsonCandidates(choice?.message?.content);
+  if (!candidates.length) {
     throw new ProviderError("invalid_response", true, {
       category: choice?.finish_reason === "length" ? "truncated_response" : "invalid_model_json",
       message: choice?.finish_reason ? `finish_reason=${String(choice.finish_reason)}` : undefined,
     });
   }
-  const parsed = opts.schema.safeParse(json);
-  if (!parsed.success) {
-    const issueSummary = parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "root"}:${i.code}`).join(", ");
-    throw new ProviderError("invalid_response", true, { category: "schema_mismatch", message: issueSummary });
+
+  let issueSummary: string | undefined;
+  for (const json of candidates) {
+    const parsed = opts.schema.safeParse(json);
+    if (parsed.success) return parsed.data;
+    issueSummary ??= parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "root"}:${i.code}`).join(", ");
   }
-  return parsed.data;
+  throw new ProviderError("invalid_response", true, {
+    category: choice?.finish_reason === "length" ? "truncated_response" : "schema_mismatch",
+    message: issueSummary,
+  });
 }
 
 /** One structured Groq call with optional automatic fallback. No tools are declared. */
